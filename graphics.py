@@ -58,8 +58,9 @@ class Art:
         for i in range(cfg.EXPLOSION_FRAMES):
             rect = (i % columns * tile, i // columns * tile, tile, tile)
             frame = self.explosion_sheet.subsurface(rect)
-            pygame.draw.circle(frame, "orange", (tile // 2, tile // 2),
-                               4 + 2 * i, 2)
+            pygame.draw.circle(
+                frame, "orange", (tile // 2, tile // 2), 4 + 2 * i, 2
+            )
             self.explosion_frames.append(frame)
 
 
@@ -89,15 +90,19 @@ class Renderer:
     def draw_world(self, game) -> None:
         """Нарисовать объекты с учётом их положения и ориентации."""
         for rock in game.asteroids:
-            image = pygame.transform.rotate(rock_image(round(rock.radius)),
-                                            -rock.angle)
+            image = pygame.transform.rotate(
+                rock_image(round(rock.radius)), -rock.angle
+            )
             wrapped_blit(self.screen, image, rock.position)
         for missile in game.missiles:
-            pygame.draw.circle(self.screen, "orange", missile.position,
-                               round(missile.radius))
+            pygame.draw.circle(
+                self.screen, "orange", missile.position, round(missile.radius)
+            )
         ship = game.ship
         if ship:
-            image = self.art.ship_thrust if ship.thrusting else self.art.ship_idle
+            image = (
+                self.art.ship_thrust if ship.thrusting else self.art.ship_idle
+            )
             image = pygame.transform.rotate(image, -ship.angle)
             if ship.shield > 0:
                 ring = pygame.Surface((75, 75), pygame.SRCALPHA)
@@ -105,8 +110,11 @@ class Renderer:
                 wrapped_blit(self.screen, ring, ship.position)
             wrapped_blit(self.screen, image, ship.position)
         for effect in game.explosions:
-            wrapped_blit(self.screen, self.art.explosion_frames[effect.frame],
-                         effect.position)
+            wrapped_blit(
+                self.screen,
+                self.art.explosion_frames[effect.frame],
+                effect.position,
+            )
 
     def draw(self, game) -> None:
         """Показать партию, паузу или кликабельную заставку."""
@@ -122,9 +130,19 @@ class Renderer:
         else:
             panel = pygame.Rect(cfg.MENU_RECT)
             pygame.draw.rect(self.screen, (42, 53, 70), panel)
-            title = "Астероиды" if game.state.value == "title" else "Полёт завершён"
+            title = (
+                "Астероиды"
+                if game.state.value == "title"
+                else "Полёт завершён"
+            )
             self.label(title, (center, panel.centery - 25))
-            self.label("Нажмите здесь, чтобы начать", (center, panel.centery + 25))
-        self.label(f"Жизни: {game.lives}     Счёт: {game.score:04d}", (center, 25))
-        self.label("← → поворот     ↑ тяга     Пробел — огонь     P — пауза",
-                   (center, cfg.HEIGHT - 24))
+            self.label(
+                "Нажмите здесь, чтобы начать", (center, panel.centery + 25)
+            )
+        self.label(
+            f"Жизни: {game.lives}     Счёт: {game.score:04d}", (center, 25)
+        )
+        self.label(
+            "← → поворот     ↑ тяга     Пробел — огонь     P — пауза",
+            (center, cfg.HEIGHT - 24),
+        )
