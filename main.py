@@ -117,7 +117,6 @@ class Game:
                         spin=self.rng.uniform(
                             -cfg.ASTEROID_SPIN_MAX, cfg.ASTEROID_SPIN_MAX
                         ),
-                        variant=self.rng.randrange(cfg.ROCK_VARIANTS),
                     )
                 )
                 return
@@ -209,7 +208,6 @@ def run(smoke_test: bool = False) -> int:
         screen = pygame.display.set_mode((cfg.WIDTH, cfg.HEIGHT))
         pygame.display.set_caption(cfg.TITLE)
         renderer = Renderer(screen)
-        pygame.display.set_icon(renderer.art.ship_idle)
         game = Game(random.Random(cfg.ART_SEED) if smoke_test else None)
         clock = pygame.time.Clock()
         accumulator = 0.0

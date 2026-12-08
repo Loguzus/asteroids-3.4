@@ -101,7 +101,6 @@ class Ship(Body):
             return None
         heading = direction(self.angle)
         nose = self.position + heading * cfg.SHIP_NOSE
-        wrap_position(nose)
         self.cooldown = cfg.FIRE_INTERVAL
         return Missile(
             nose, heading * cfg.MISSILE_SPEED, cfg.MISSILE_RADIUS, self.angle
@@ -112,7 +111,6 @@ class Ship(Body):
 class Asteroid(Body):
     """Астероид, свободно пролетающий сквозь другие астероиды."""
 
-    variant: int = 0
 
 
 @dataclass
@@ -124,11 +122,15 @@ class Missile(Body):
     @property
     def alive(self) -> bool:
         """Сообщить, не истёк ли допустимый срок полёта."""
-        return self.age < cfg.MISSILE_LIFETIME
+        return (
+            self.age < cfg.MISSILE_LIFETIME
+            and 0 <= self.position.x < cfg.WIDTH
+            and 0 <= self.position.y < cfg.HEIGHT
+        )
 
     def update(self, dt: float) -> None:
         """Продвинуть ракету и увеличить её возраст."""
-        super().update(dt)
+        self.position += self.velocity * dt
         self.age += dt
 
 

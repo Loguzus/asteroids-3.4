@@ -111,12 +111,18 @@ class PhysicsTests(unittest.TestCase):
         missile.update(0.1)
         self.assertEqual(missile.velocity, velocity)
 
-    def test_missile_nose_wraps(self) -> None:
-        """Нос возле правой границы создаёт ракету слева."""
+    def test_missile_expires_at_edge(self) -> None:
+        """Выстрел за границу и пересечение края завершают полёт."""
         ship = Ship.centered()
         ship.position.update(cfg.WIDTH - 2, 200)
         ship.angle = 0
-        self.assertEqual(ship.fire().position.x, cfg.SHIP_NOSE - 2)
+        self.assertFalse(ship.fire().alive)
+        ship.cooldown = 0
+        ship.position.x -= cfg.SHIP_NOSE
+        missile = ship.fire()
+        self.assertTrue(missile.alive)
+        missile.update(cfg.FIXED_DT)
+        self.assertFalse(missile.alive)
 
     def test_missile_lifetime_and_range(self) -> None:
         """Даже с дискретным шагом ракета не проходит меньшую сторону поля."""
